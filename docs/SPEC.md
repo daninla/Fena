@@ -14,14 +14,15 @@ Customers and products already exist. Their management and authentication are ou
 | ORD-06 | **[A]** With `allowSellingWhenOutOfStock`, the order stores the quantity actually reserved (`min(quantity, stock)`) and later restores exactly that. |
 | ORD-07 | **[A]** Quantities are positive integers. Repeated lines of one product are merged. |
 | ORD-08 | **[A]** A repeated request with the same idempotency key returns the same order. |
-| ORD-09 | The order keeps a snapshot of product names, prices, discounts and the VAT rate. |
+| ORD-09 | The order keeps a snapshot of product names, prices, discounts and the VAT rate. **[A]** The discount is stored as an amount with the coupon code, not the percentage: the amounts record what was charged, so later coupon changes cannot alter an order. |
+| ORD-10 | **[A]** At most 1,000 units of one product per order. It stops absurd orders and, at this catalogue's prices, keeps amounts well within the 32-bit database columns. |
 
 ## Pricing
 
 | ID | Requirement |
 |---|---|
 | PRC-01 | Product prices are in minor units and exclude VAT. All calculations use integers. |
-| PRC-02 | The standard VAT rate of the delivery country applies to every product. Expected GB 20%, IE 23%; to be verified with official sources before implementation. |
+| PRC-02 | The standard VAT rate of the delivery country applies to every product. GB 20% ([gov.uk](https://www.gov.uk/vat-rates)), IE 23% ([revenue.ie](https://www.revenue.ie/en/vat/vat-rates/search-vat-rates/current-vat-rates.aspx)). Checked on 2026-12-28. |
 | PRC-03 | **[A]** Discount is applied before VAT. |
 | PRC-04 | **[A]** Discount and VAT are calculated per line and rounded half-up. Order totals are sums of lines. |
 | PRC-05 | **[A]** A server quote shows subtotal, discount, VAT and total before ordering, using the same code as order creation. |
@@ -41,9 +42,9 @@ Customers and products already exist. Their management and authentication are ou
 | ID | Requirement |
 |---|---|
 | PAY-01 | A customer can simulate a successful or a failed payment. |
-| PAY-02 | **[A]** A failed attempt is stored; the order stays `pending` and payment can be retried until the deadline. |
-| PAY-03 | An order unpaid 10 minutes after creation becomes `expired`, without any customer activity. |
-| PAY-04 | **[A]** Payment after the deadline is rejected, even if expiry has not been processed yet. |
+| PAY-02 | **[A]** A failed attempt is stored; the payment status stays `pending` and payment can be retried until the deadline. |
+| PAY-03 | If an order is unpaid 10 minutes after creation, its payment status becomes `expired`, without any customer activity. |
+| PAY-04 | **[A]** Payment at or after the deadline is rejected, even if expiry has not been processed yet. |
 | PAY-05 | **[A]** An order is paid at most once, also under concurrent requests. |
 
 ## Confirmation email (simulated)
@@ -93,6 +94,7 @@ No other transitions are allowed.
 - **Completed count goes down on refund:** a refunded order is not a completed purchase.
 
 ## Known limitations
+- Amounts are 32-bit integers in minor units. A much more expensive catalogue would need `BIGINT` columns.
 - If the worker crashes after sending an email but before recording it, the retry sends it again. Production fix: an idempotency key at the email provider.
 - No authentication: anyone who knows an email can see its orders.
 - If the broker loses an expiry message, the order stays `pending`. Payment is still blocked (PAY-04). Production fix: a periodic database sweep.
