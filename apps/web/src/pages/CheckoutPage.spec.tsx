@@ -194,7 +194,7 @@ describe('checkout', () => {
     await user.click(await screen.findByRole('button', { name: 'Place order' }));
 
     expect(await screen.findByRole('heading', { name: 'Order order-1' })).toBeInTheDocument();
-    expect(screen.getByText('£280.78')).toBeInTheDocument();
+    expect(screen.getByText('Total', { selector: 'dt' }).nextSibling).toHaveTextContent('£280.78');
     expect(screen.getByRole('link', { name: 'Cart (0)' })).toBeInTheDocument();
   });
 });

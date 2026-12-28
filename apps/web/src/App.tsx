@@ -6,6 +6,7 @@ import { CartProvider } from '@/lib/cart';
 import { CatalogPage } from '@/pages/CatalogPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { OrderPage } from '@/pages/OrderPage';
+import { OrdersPage } from '@/pages/OrdersPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/:id" element={<OrderPage />} />
         </Routes>
       </main>

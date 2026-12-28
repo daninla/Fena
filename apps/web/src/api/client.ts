@@ -1,4 +1,4 @@
-import type { ErrorDto, OrderDto, OrderRequestDto, ProductDto, QuoteDto } from '@fena/contracts';
+import type { ErrorDto, OrderDto, OrderRequestDto, PaymentRequestDto, ProductDto, QuoteDto } from '@fena/contracts';
 
 /** A failed request. `status` is 0 when no answer arrived at all. */
 export class ApiError extends Error {
@@ -44,5 +44,14 @@ export const quoteOrder = (order: OrderRequestDto) => post<QuoteDto>('/orders/qu
 
 export const createOrder = (order: OrderRequestDto, idempotencyKey: string) =>
   post<OrderDto>('/orders', order, { 'idempotency-key': idempotencyKey });
+
+export const getOrders = (email: string) =>
+  request<OrderDto[]>(`/orders?email=${encodeURIComponent(email)}`);
+
+export const payOrder = (id: string, outcome: PaymentRequestDto['outcome']) =>
+  post<OrderDto>(`/orders/${encodeURIComponent(id)}/payments`, { outcome });
+
+export const refundOrder = (id: string) =>
+  post<OrderDto>(`/orders/${encodeURIComponent(id)}/refund`, {});
 
 export const getOrder = (id: string) => request<OrderDto>(`/orders/${encodeURIComponent(id)}`);

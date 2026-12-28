@@ -2,9 +2,15 @@ import type { OrderDto, ProductDto, QuoteDto } from '@fena/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useNavigate } from 'react-router';
 import { vi } from 'vitest';
 import { AppRoutes } from '@/App';
+
+/** Stands in for the browser's back button, which a memory router does not have. */
+function BrowserBack() {
+  const navigate = useNavigate();
+  return <button onClick={() => void navigate(-1)}>browser back</button>;
+}
 
 export function renderApp(path = '/') {
   const client = new QueryClient({
@@ -16,6 +22,7 @@ export function renderApp(path = '/') {
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[path]}>
           <AppRoutes />
+          <BrowserBack />
         </MemoryRouter>
       </QueryClientProvider>,
     ),
@@ -80,7 +87,17 @@ export const quote: QuoteDto = {
   discountMinor: 2600,
   vatMinor: 4680,
   totalMinor: 28078,
-  items: [],
+  items: [
+    {
+      productId: 'chair',
+      productName: 'Office Chair',
+      unitPriceMinor: 12999,
+      quantity: 2,
+      discountMinor: 2600,
+      vatMinor: 4680,
+      totalMinor: 28078,
+    },
+  ],
 };
 
 export const order: OrderDto = {

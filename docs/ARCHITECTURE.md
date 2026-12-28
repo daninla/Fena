@@ -38,9 +38,9 @@ apps/
     src/
       main.tsx, App.tsx      entry point, providers and routes
       pages/                 catalog, checkout, orders, order details
-      components/            UI used by more than one page
+      components/            UI parts that the pages are built from
       api/                   HTTP calls, typed by the shared contracts
-      lib/                   cart state, products query, idempotency key, money formatting
+      lib/                   cart state, products query, idempotency key, money and status formatting
     e2e/                     Playwright
 packages/contracts/          API DTOs and Zod schemas
 ```
