@@ -199,7 +199,7 @@ export class Order {
     }
   }
 
-  private isOverdue(now: Date): boolean {
+  isOverdue(now: Date): boolean {
     return now.getTime() >= this.state.expiresAt.getTime();
   }
 

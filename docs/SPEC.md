@@ -56,6 +56,7 @@ Customers and products already exist. Their management and authentication are ou
 | EML-03 | A delivery failure does not change the payment or order status. |
 | EML-04 | Temporary failures are retried with delays; after the last attempt the message goes to a dead-letter queue and is not lost. |
 | EML-05 | **[A]** A redelivered message does not send a second email once the first is recorded as sent. |
+| EML-06 | **[A]** The confirmation is still sent if the order was refunded before it went out (for example after a broker outage). The payment did happen, and the customer should have a record of it. |
 
 ## Refunds (simulated)
 

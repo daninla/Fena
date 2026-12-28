@@ -27,8 +27,11 @@ apps/
         orders/
           domain/            Order aggregate, Money, pricing strategies
           application/       use cases, ports/ (unit of work, repository and outbox interfaces, mailer)
-          infrastructure/    repositories/ (Prisma, outbox), RabbitMQ, fake mailer
-          presentation/      HTTP controllers, queue consumers
+          infrastructure/    repositories/ (Prisma, outbox), messaging/ (broker, relay, consumers), fake mailer
+          presentation/      HTTP controllers
+          orders-core.module.ts    use cases, shared by both processes
+          orders.module.ts         HTTP side (api process)
+          orders-worker.module.ts  background side (worker process)
         catalog/             read only
     test/                    integration, e2e
   web/
@@ -166,11 +169,22 @@ Constraints: unique `(customer_id, code)`, unique `refunds.order_id`, unique `(o
 **Transactional outbox.** A state change and its message are written in one transaction. The worker reads unpublished rows with `FOR UPDATE SKIP LOCKED`, publishes with publisher confirms, then marks them published. Delivery is at least once, so consumers are idempotent. Queues are durable and acknowledged manually.
 
 **Expiry.**
-1. Order creation writes an `ExpireOrder` message.
-2. The relay puts it in a delay queue with a fixed TTL; if the order is already overdue, straight into the processing queue.
-3. When the TTL ends, the message is dead-lettered to the processing queue.
-4. The consumer locks the order row, reads `clock_timestamp()` and runs a conditional update: `pending` and `expires_at` not later than that time. Stock, coupon and counter change in the same transaction.
-5. A message that arrives early goes to a short recheck queue.
+
+```mermaid
+flowchart LR
+  outbox[(outbox)] -->|relay: fresh| delay[[delay queue]]
+  outbox -->|relay: late or overdue| process[[orders.expiry]]
+  delay -->|TTL passes| process
+  process --> consumer[ExpireOrder]
+  consumer -->|not due yet| recheck[[recheck queue]]
+  recheck -->|short TTL| process
+```
+
+1. Order creation writes an `order.expire` message to the outbox.
+2. The relay puts a fresh message into a delay queue whose TTL is the payment window. One published more than 5 seconds late would outlive its order there, so it goes straight to processing.
+3. When the TTL ends, RabbitMQ dead-letters the message to `orders.expiry`.
+4. `ExpireOrder` locks the order row, reads `clock_timestamp()` and, if the order is still unpaid and overdue, cancels it: status, stock and counter in one transaction. The coupon is free again because expired orders do not count.
+5. A message that is early, or that failed (database down), waits in the recheck queue (at most 5 seconds) and returns.
 
 The TTL is fixed per queue because RabbitMQ dead-letters only from the head of a queue.
 

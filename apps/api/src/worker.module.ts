@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { OrdersWorkerModule } from './modules/orders/orders-worker.module.js';
 import { InfrastructureModule } from './shared/infrastructure/infrastructure.module.js';
 
-/** Background process: the outbox relay and queue consumers are added in stage 5. */
+/** Background process: outbox relay and queue consumers. */
 @Module({
-  imports: [InfrastructureModule],
+  imports: [InfrastructureModule, OrdersWorkerModule],
 })
 export class WorkerModule {}

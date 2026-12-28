@@ -5,11 +5,12 @@ import { seedDatabase } from '../../prisma/seed-database.js';
 import { startDatabase } from './database.js';
 
 /** Starts the HTTP application against a throwaway database. */
-export async function startApp() {
+export async function startApp(env: Record<string, string> = {}) {
   const db = await startDatabase();
   process.env.DATABASE_URL = db.url;
   // Nothing listens here: the API has to work without the broker.
   process.env.RABBITMQ_URL = 'amqp://localhost:1';
+  Object.assign(process.env, env);
 
   // Imported late because the configuration is read when the module is loaded.
   const { AppModule } = await import('../../src/app.module.js');

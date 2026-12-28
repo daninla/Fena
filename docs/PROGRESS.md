@@ -6,7 +6,7 @@
 | 2 | Scaffold | Done |
 | 3 | Domain and pricing | Done |
 | 4 | API | Done |
-| 5 | Worker | Not started |
+| 5 | Worker | In progress: 5a (relay, expiry) done, 5b (email) next |
 | 6 | Web | Not started |
 | 7 | End-to-end | Not started |
 | 8 | Delivery | Not started |
@@ -19,3 +19,4 @@
 - 2026-12-28: repositories split into one interface and one Prisma class each; the empty `customers` module removed (customer data shares the order transaction).
 - 2026-12-28: simplification: one `Order` aggregate (creation, amounts, lifecycle) instead of several order types; small files merged.
 - 2026-12-28: 4b: order list and details, simulated payment, full refund, one error format. The confirmation message is written to the outbox; sending and expiry come with the worker.
+- 2026-12-28: 5a: outbox relay and order expiry through RabbitMQ delay queues. Changed from the plan: a message published late skips the delay queue, which would otherwise have added a whole payment window. Confirmation messages stay in the outbox until 5b.

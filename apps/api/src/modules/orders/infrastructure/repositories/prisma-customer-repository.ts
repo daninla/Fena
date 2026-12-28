@@ -8,6 +8,13 @@ export class PrismaCustomerRepository implements CustomerRepository {
     return this.db.customer.findUnique({ where: { email } });
   }
 
+  async countAbandonedOrder(customerId: string) {
+    await this.db.customer.update({
+      where: { id: customerId },
+      data: { abandonedOrdersCount: { increment: 1 } },
+    });
+  }
+
   async changeCompletedOrders(customerId: string, delta: 1 | -1) {
     await this.db.customer.update({
       where: { id: customerId },

@@ -8,7 +8,7 @@ Every stage ends with a review against this file and [SPEC.md](SPEC.md), then ap
 | 2 | Scaffold | pnpm workspace, NestJS and Vite apps, Docker Compose, Prisma schema and migrations, seed, Vitest, Testcontainers, lint with import boundaries | none | `docker compose up` starts everything; the first test suites pass |
 | 3 | Domain and pricing | Money, pricing strategies, coupon rules, order state transitions | PRC-01..04, CPN-01..03, ORD-07, ORD-10; domain rules only for PAY-01..05, RFD-01, 02, MNG-03 | Unit tests green; VAT rates verified |
 | 4 | API | Use cases, repositories, unit of work, endpoints: catalogue, quote, create, list, details, pay, refund | ORD-01..10, CPN-04, PRC-05, PAY-01, 02, 04, 05, RFD-01..03, MNG-01..03 | Unit and integration tests green |
-| 5 | Worker | Outbox relay, expiry, email with retries and DLQ | PAY-03, EML-01..05 | Integration tests green |
+| 5 | Worker | Outbox relay, expiry, email with retries and DLQ | PAY-03, EML-01..06 | Integration tests green |
 | 6 | Web | Catalogue, cart, checkout, orders, order details | ORD-01, PRC-06, MNG-01..03, UI-01 | Component tests green; checked on phone and desktop widths |
 | 7 | End-to-end | Playwright: create, pay, refund, expiry | main flows | E2E green |
 | 8 | Delivery | README: setup, architecture diagram, implemented / simulated / production-only, decisions, assumptions, limitations, tests, production readiness, AI usage | all | Clean clone runs by the README |
