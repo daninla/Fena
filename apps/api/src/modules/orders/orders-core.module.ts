@@ -26,6 +26,6 @@ const useCases = [CreateOrder, QuoteOrder, PayOrder, RefundOrder, ExpireOrder, O
     },
     ...useCases,
   ],
-  exports: useCases,
+  exports: [UnitOfWork, ...useCases],
 })
 export class OrdersCoreModule {}

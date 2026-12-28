@@ -99,9 +99,10 @@ describe('worker: expiry', () => {
   it('PAY-03: catches up after a broker outage, while orders keep working', async () => {
     await broker('stop_app');
     let unpaid: string;
+    let paid: string;
     try {
       unpaid = await placeOrder();
-      const paid = await placeOrder();
+      paid = await placeOrder();
       const payment = await app.request('POST', `/orders/${paid}/payments`, {
         outcome: 'succeeded',
       });
@@ -114,5 +115,13 @@ describe('worker: expiry', () => {
     }
 
     await becomesExpired(unpaid, 20_000);
+    // EML-02: the payment did not wait for the broker; the email follows once it is back.
+    await vi.waitFor(
+      async () =>
+        expect(
+          await app.db.prisma.emailNotification.findFirst({ where: { orderId: paid } }),
+        ).toMatchObject({ status: 'sent' }),
+      { timeout: 10_000, interval: 200 },
+    );
   });
 });

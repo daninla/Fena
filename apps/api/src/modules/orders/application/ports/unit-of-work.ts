@@ -1,5 +1,6 @@
 import type { CouponRepository } from './coupon-repository.js';
 import type { CustomerRepository } from './customer-repository.js';
+import type { EmailNotificationRepository } from './email-notification-repository.js';
 import type { OrderRepository } from './order-repository.js';
 import type { Outbox } from './outbox.js';
 import type { ProductRepository } from './product-repository.js';
@@ -13,6 +14,7 @@ export interface Repositories {
   products: ProductRepository;
   orders: OrderRepository;
   outbox: Outbox;
+  notifications: EmailNotificationRepository;
 }
 
 /** Everything done by `work` is committed together or not at all. */

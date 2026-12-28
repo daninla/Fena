@@ -2,6 +2,7 @@ import type { Prisma } from '../../../../shared/infrastructure/prisma/generated/
 import type { Repositories } from '../../application/ports/unit-of-work.js';
 import { PrismaCouponRepository } from './prisma-coupon-repository.js';
 import { PrismaCustomerRepository } from './prisma-customer-repository.js';
+import { PrismaEmailNotificationRepository } from './prisma-email-notification-repository.js';
 import { PrismaOrderRepository } from './prisma-order-repository.js';
 import { PrismaOutbox } from './prisma-outbox.js';
 import { PrismaProductRepository } from './prisma-product-repository.js';
@@ -18,5 +19,6 @@ export function createRepositories(db: Prisma.TransactionClient): Repositories {
     products: new PrismaProductRepository(db),
     orders: new PrismaOrderRepository(db),
     outbox: new PrismaOutbox(db),
+    notifications: new PrismaEmailNotificationRepository(db),
   };
 }

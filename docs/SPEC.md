@@ -98,6 +98,7 @@ No other transitions are allowed.
 - The order list is not paginated.
 - Paying an order that is already paid is answered with a conflict, not with the earlier result.
 - Amounts are 32-bit integers in minor units. A much more expensive catalogue would need `BIGINT` columns.
-- If the worker crashes after sending an email but before recording it, the retry sends it again. Production fix: an idempotency key at the email provider.
+- If the worker crashes, or the database fails, after an email is sent but before that is recorded, the retry sends it again; so can two copies of one message handled at the same moment. Production fix: an idempotency key at the email provider.
+- Any failed attempt uses up a retry, also an unavailable database, so with the default delays an outage of about 2.5 minutes dead-letters the email. To send it again, publish `{"orderId": "<id>", "attempt": 1}` to `orders.email` (RabbitMQ management UI, port 15672) and remove the old message from `orders.email.dlq`. Production needs an alert and a replay tool.
 - No authentication: anyone who knows an email can see its orders, and anyone who knows an order ID can view, pay or refund it. Production fix: authenticate the customer and check that the order is theirs.
 - If the broker loses an expiry message, the order stays `pending`. Payment is still blocked (PAY-04). Production fix: a periodic database sweep.

@@ -188,7 +188,23 @@ flowchart LR
 
 The TTL is fixed per queue because RabbitMQ dead-letters only from the head of a queue.
 
-**Email.** Payment writes a message to the outbox. The consumer sends through a fake mailer with configurable failures. A failure moves the message through delayed retry queues and finally to a dead-letter queue.
+**Email.**
+
+```mermaid
+flowchart LR
+  outbox[(outbox)] -->|relay| process[[orders.email]]
+  process --> consumer[SendOrderConfirmation]
+  consumer -->|failed| retry[[retry queue per delay]]
+  retry -->|delay passes| process
+  consumer -->|no retries left| dlq[[orders.email.dlq]]
+```
+
+1. A successful payment writes an `order.confirmation` message to the outbox; the payment response never waits for email.
+2. `SendOrderConfirmation` skips an email already recorded as sent, sends outside any database transaction and records the attempt.
+3. A failure goes to a retry queue (by default 5, 30 and 120 seconds, `EMAIL_RETRY_DELAYS_SECONDS`). After the last one the message is kept in `orders.email.dlq` and the notification is marked `failed`.
+4. The mail server is simulated: it logs the email, and `FAKE_MAIL_FAILURE_RATE` (0 to 1) makes it fail.
+
+A message is acknowledged only after its retry or dead-letter copy is confirmed by the broker.
 
 ## Creating an order
 
