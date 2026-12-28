@@ -63,7 +63,7 @@ Customers and products already exist. Their management and authentication are ou
 | ID | Requirement |
 |---|---|
 | RFD-01 | A customer can request a full refund of a paid order. No partial refunds. |
-| RFD-02 | **[A]** The refund completes immediately. An order is refunded at most once. |
+| RFD-02 | **[A]** The refund completes immediately, and there is no time limit for asking: the brief has no return policy. An order is refunded at most once. |
 | RFD-03 | **[A]** Reserved stock is returned. |
 
 ## Order management and UI

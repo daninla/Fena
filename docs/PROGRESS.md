@@ -9,7 +9,7 @@
 | 5 | Worker | Done |
 | 6 | Web | Done |
 | 7 | End-to-end | Not started |
-| 8 | Delivery | Not started |
+| 8 | Delivery | In progress: README written; final pass after end-to-end tests |
 
 ## Log
 - 2026-12-28: repository, folder structure and documentation created. No application code yet.
@@ -23,3 +23,4 @@
 - 2026-12-28: 5b: confirmation email with retry queues, a dead-letter queue, protection against sending twice and a fake mail server with configurable failures.
 - 2026-12-28: 6a: catalogue with prices in both currencies, cart, checkout with coupon and server quote, a first order page. Checked in Chrome at phone and desktop widths.
 - 2026-12-28: 6b: order list by email, order details, simulated payment, refund, countdown and polling while unpaid. Full flow checked in Chrome at phone and desktop widths.
+- 2026-12-28: project README written ahead of stage 7.
