@@ -1,5 +1,5 @@
 import type { OrderRepository } from '../../application/ports/order-repository.js';
-import { Order } from '../../domain/order.js';
+import { Order, type PaymentStatus } from '../../domain/order.js';
 import type { Prisma } from '../../../../shared/infrastructure/prisma/generated/client.js';
 
 const withItems = { items: true } satisfies Prisma.OrderInclude;
@@ -27,6 +27,39 @@ export class PrismaOrderRepository implements OrderRepository {
       include: withItems,
     });
     return toOrder(row);
+  }
+
+  async findById(id: string, { lock }: { lock: boolean }) {
+    if (lock) {
+      await this.db.$queryRaw`SELECT id FROM orders WHERE id = ${id}::uuid FOR UPDATE`;
+    }
+    const row = await this.db.order.findUnique({ where: { id }, include: withItems });
+    return row && toOrder(row);
+  }
+
+  async findByCustomer(customerId: string) {
+    const rows = await this.db.order.findMany({
+      where: { customerId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      include: withItems,
+    });
+    return rows.map(toOrder);
+  }
+
+  async updateStatus({ state }: Order, expected: PaymentStatus) {
+    const { count } = await this.db.order.updateMany({
+      where: { id: state.id, paymentStatus: expected },
+      data: { orderStatus: state.orderStatus, paymentStatus: state.paymentStatus },
+    });
+    return count === 1;
+  }
+
+  async addPaymentAttempt(orderId: string, outcome: 'succeeded' | 'failed') {
+    await this.db.paymentAttempt.create({ data: { orderId, outcome } });
+  }
+
+  async addRefund(orderId: string, amountMinor: number) {
+    await this.db.refund.create({ data: { orderId, amountMinor } });
   }
 }
 

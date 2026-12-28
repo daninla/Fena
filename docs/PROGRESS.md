@@ -5,7 +5,7 @@
 | 1 | Bootstrap | Done |
 | 2 | Scaffold | Done |
 | 3 | Domain and pricing | Done |
-| 4 | API | 4a done (catalogue, quote, create); 4b not started |
+| 4 | API | Done |
 | 5 | Worker | Not started |
 | 6 | Web | Not started |
 | 7 | End-to-end | Not started |
@@ -18,3 +18,4 @@
 - 2026-12-28: 4a: catalogue, quote and order creation with stock reservation, single-use coupon and idempotency; expiry message written to the outbox. Fixed: the web proxy lost the API after its container was recreated.
 - 2026-12-28: repositories split into one interface and one Prisma class each; the empty `customers` module removed (customer data shares the order transaction).
 - 2026-12-28: simplification: one `Order` aggregate (creation, amounts, lifecycle) instead of several order types; small files merged.
+- 2026-12-28: 4b: order list and details, simulated payment, full refund, one error format. The confirmation message is written to the outbox; sending and expiry come with the worker.

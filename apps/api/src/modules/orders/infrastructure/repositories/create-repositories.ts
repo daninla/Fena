@@ -9,7 +9,8 @@ import { PrismaProductRepository } from './prisma-product-repository.js';
 export function createRepositories(db: Prisma.TransactionClient): Repositories {
   return {
     async now() {
-      const [row] = await db.$queryRaw<[{ now: Date }]>`SELECT now() AS now`;
+      // clock_timestamp(): a deadline may pass while the transaction waits for a lock.
+      const [row] = await db.$queryRaw<[{ now: Date }]>`SELECT clock_timestamp() AS now`;
       return row.now;
     },
     customers: new PrismaCustomerRepository(db),

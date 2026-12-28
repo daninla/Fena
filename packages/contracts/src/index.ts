@@ -38,6 +38,12 @@ export type OrderRequestDto = z.infer<typeof orderRequestSchema>;
 
 export const idempotencyKeySchema = z.string().min(8).max(100);
 
+export const ordersQuerySchema = z.object({ email: orderRequestSchema.shape.email });
+
+/** The payment is simulated, so the caller says how it ends. */
+export const paymentRequestSchema = z.object({ outcome: z.enum(['succeeded', 'failed']) });
+export type PaymentRequestDto = z.infer<typeof paymentRequestSchema>;
+
 const amounts = {
   subtotalMinor: z.number().int(),
   discountMinor: z.number().int(),

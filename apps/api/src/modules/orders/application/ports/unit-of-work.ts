@@ -6,7 +6,7 @@ import type { ProductRepository } from './product-repository.js';
 
 /** Repositories bound to one transaction. */
 export interface Repositories {
-  /** The database clock: the single source of time for deadlines. */
+  /** The current database time, not the start of the transaction. */
   now(): Promise<Date>;
   customers: CustomerRepository;
   coupons: CouponRepository;

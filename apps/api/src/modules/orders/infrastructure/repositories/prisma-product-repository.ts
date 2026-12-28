@@ -16,6 +16,15 @@ export class PrismaProductRepository implements ProductRepository {
     return this.db.product.findMany({ where: { id: { in: ids } } });
   }
 
+  async returnToStock(lines: { productId: string; reservedQuantity: number }[]) {
+    for (const { productId, reservedQuantity } of lines) {
+      await this.db.product.update({
+        where: { id: productId },
+        data: { inStock: { increment: reservedQuantity } },
+      });
+    }
+  }
+
   async takeFromStock(lines: { productId: string; reservedQuantity: number }[]) {
     for (const { productId, reservedQuantity } of lines) {
       await this.db.product.update({

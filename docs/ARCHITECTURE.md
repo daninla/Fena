@@ -184,6 +184,12 @@ One transaction, in this order, so that concurrent requests cannot break a rule:
 3. Lock the products in ID order, apply the domain rules, take stock.
 4. Read the time from the database, save the order and the expiry message in the outbox.
 
+## Paying and refunding
+
+One transaction: lock the order row, read the database time, apply the rule of the `Order` aggregate, then save the status (only if it is still the expected one) together with the attempt or refund, stock, customer counter and outbox message.
+
+Every failed request is answered with `{ code, message }`; unexpected errors reveal no details.
+
 ## Key decisions
 - **Strategy pattern** for discounts (none, whole order, category) and VAT by country, inside the domain.
 - **Conditional updates** for pay, expire and refund: concurrent callers cannot both win.
