@@ -3,7 +3,7 @@
 | # | Stage | Status |
 |---|---|---|
 | 1 | Bootstrap | Done |
-| 2 | Scaffold | Not started |
+| 2 | Scaffold | Done |
 | 3 | Domain and pricing | Not started |
 | 4 | API | Not started |
 | 5 | Worker | Not started |
@@ -13,3 +13,4 @@
 
 ## Log
 - 2026-12-28: repository, folder structure and documentation created. No application code yet.
+- 2026-12-28: scaffold: workspace, API and worker, web app, database schema with invariants, seed, tests, lint boundaries, Docker Compose. API tests moved from Jest to Vitest. No order logic yet.

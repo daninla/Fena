@@ -1,0 +1,25 @@
+{
+  "name": "fena-orders",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare:generated": "pnpm --filter @fena/contracts build && pnpm --filter @fena/api exec prisma generate",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm run prepare:generated && pnpm -r typecheck",
+    "lint": "pnpm run prepare:generated && eslint .",
+    "test": "pnpm run prepare:generated && pnpm --filter \"@fena/*\" test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "globals": "^17.15.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -5,7 +5,7 @@ Every stage ends with a review against this file and [SPEC.md](SPEC.md), then ap
 | # | Stage | Scope | Requirements | Done when |
 |---|---|---|---|---|
 | 1 | Bootstrap | Repository, folders, documentation | none | Init commit |
-| 2 | Scaffold | pnpm workspace, NestJS and Vite apps, Docker Compose, Prisma schema and migrations, seed, Jest, Vitest, Testcontainers, lint with import boundaries | none | `docker compose up` starts everything; empty test suites run |
+| 2 | Scaffold | pnpm workspace, NestJS and Vite apps, Docker Compose, Prisma schema and migrations, seed, Vitest, Testcontainers, lint with import boundaries | none | `docker compose up` starts everything; the first test suites pass |
 | 3 | Domain and pricing | Money, pricing strategies, coupon rules, order state transitions | PRC-01..04, CPN-01..03, ORD-07 | Unit tests green; VAT rates verified |
 | 4 | API | Use cases, repositories, unit of work, endpoints: catalogue, quote, create, list, details, pay, refund | ORD-01..09, CPN-04, PRC-05, PAY-01, 02, 04, 05, RFD-01..03, MNG-01..03 | Unit and integration tests green |
 | 5 | Worker | Outbox relay, expiry, email with retries and DLQ | PAY-03, EML-01..05 | Integration tests green |
@@ -24,6 +24,7 @@ Every stage ends with a review against this file and [SPEC.md](SPEC.md), then ap
 ## Seed data
 Generated, since the brief gives only the structures. It covers: a GB customer paying in EUR, a product without a price in one currency, out of stock with and without backorder, expired and category coupons. Running the seed again does not reset stock.
 
-## Notes for stage 2
-- Check that the chosen RabbitMQ library supports dead-letter arguments, publisher confirms and manual acknowledgement.
+## Technical notes
+- RabbitMQ client for stage 5: `amqplib` with `amqp-connection-manager` behind our own adapter, for direct control of dead-letter arguments, publisher confirms and manual acknowledgement.
+- The relay needs a publish timeout, so a disconnected broker cannot hold a database transaction open.
 - The queue TTL and the order deadline come from one setting (10 minutes; seconds in tests). A queue's TTL cannot be changed on redeclare, so the TTL is part of the queue name.

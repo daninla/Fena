@@ -9,7 +9,8 @@
 | Database | PostgreSQL, Prisma | Transactions and row locks for stock and payments; typed migrations |
 | Messaging | RabbitMQ | Retries, dead-lettering and delayed expiry |
 | Frontend | React, Vite, React Router, TanStack Query, Zustand, React Hook Form, Zod, Tailwind | Server state and cart state kept apart |
-| Tests | Jest (API), Vitest and Testing Library (web), Testcontainers, Playwright | Real database and broker where concurrency matters |
+| Tests | Vitest (API and web), Testing Library, Testcontainers, Playwright | One runner; NestJS 12 is ESM and uses Vitest itself. Real database and broker where concurrency matters |
+| Versions | Node 24, NestJS 12, Prisma 7, TypeScript 6 | TypeScript 7 is not supported by typescript-eslint (`<6.1.0`). The Prisma CLI is at 8 while `@prisma/client` and the pg adapter are still at 7, so all three are pinned to one version |
 | Local run | Docker Compose | One command for the reviewer |
 
 ## Folder structure

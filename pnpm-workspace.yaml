@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts are blocked by default; only these are needed.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  cpu-features: false
+  ssh2: false
+  protobufjs: false

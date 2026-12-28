@@ -36,3 +36,9 @@ At the end of every stage, and whenever a large change lands:
 - Money is an integer number of minor units. Never use floats for money.
 - State changes of an order are conditional updates, with side effects in the same transaction.
 - Prefer a simple, justified solution over a clever one.
+
+## Commands
+- `docker compose up --build`: the whole application (web on :8080, API on :3000).
+- `pnpm test`: all tests. Docker must be running.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- `pnpm --filter @fena/api exec prisma migrate dev`: new migration. CHECK constraints and partial indexes are written as SQL.
