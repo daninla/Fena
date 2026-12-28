@@ -40,5 +40,6 @@ At the end of every stage, and whenever a large change lands:
 ## Commands
 - `docker compose up --build`: the whole application (web on :8080, API on :3000).
 - `pnpm test`: all tests. Docker must be running.
+- `pnpm test:e2e`: browser tests on a separate, throwaway stack.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`.
 - `pnpm --filter @fena/api exec prisma migrate dev`: new migration. CHECK constraints and partial indexes are written as SQL.

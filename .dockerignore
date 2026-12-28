@@ -5,3 +5,5 @@
 .git
 .claude
 *.pdf
+**/test-results
+**/playwright-report

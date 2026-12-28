@@ -33,7 +33,7 @@ apps/
           orders.module.ts         HTTP side (api process)
           orders-worker.module.ts  background side (worker process)
         catalog/             read only
-    test/                    integration, e2e
+    test/                    integration
   web/
     src/
       main.tsx, App.tsx      entry point, providers and routes

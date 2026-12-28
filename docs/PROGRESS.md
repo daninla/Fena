@@ -8,8 +8,8 @@
 | 4 | API | Done |
 | 5 | Worker | Done |
 | 6 | Web | Done |
-| 7 | End-to-end | Not started |
-| 8 | Delivery | In progress: README written; final pass after end-to-end tests |
+| 7 | End-to-end | Done |
+| 8 | Delivery | In progress: README written; final pass next |
 
 ## Log
 - 2026-12-28: repository, folder structure and documentation created. No application code yet.
@@ -24,3 +24,4 @@
 - 2026-12-28: 6a: catalogue with prices in both currencies, cart, checkout with coupon and server quote, a first order page. Checked in Chrome at phone and desktop widths.
 - 2026-12-28: 6b: order list by email, order details, simulated payment, refund, countdown and polling while unpaid. Full flow checked in Chrome at phone and desktop widths.
 - 2026-12-28: project README written ahead of stage 7.
+- 2026-12-28: end-to-end browser tests: buy, refund, expiry, refused orders, phone screen. Published ports became configurable so the tests run beside a local stack.

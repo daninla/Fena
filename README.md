@@ -6,7 +6,7 @@ React and TypeScript on the front, NestJS, PostgreSQL and RabbitMQ behind it.
 
 ## Run it
 
-Only Docker is needed. Ports 8080, 3000, 5432, 5672 and 15672 must be free (a local PostgreSQL usually holds 5432).
+Only Docker is needed. Ports 8080, 3000, 5432, 5672 and 15672 must be free (a local PostgreSQL usually holds 5432). Each can be moved with `WEB_PORT`, `API_PORT`, `POSTGRES_PORT`, `RABBITMQ_PORT` or `RABBITMQ_UI_PORT`, for example `POSTGRES_PORT=5433 docker compose up`.
 
 ```bash
 docker compose up --build
@@ -163,7 +163,16 @@ The choice of scenarios follows the risks:
 | Lost or duplicated messages | Real RabbitMQ: broker outage, duplicates, retries, dead-lettering |
 | Misleading interface | Component tests: allowed actions, lost responses, invalid input |
 
-End-to-end browser tests are not written yet.
+### End-to-end
+
+Real browser, real API, database, broker and worker. The run starts its own copy of the application on separate ports and removes it afterwards, so a running shop keeps its data. It takes one to a few minutes.
+
+```bash
+pnpm --filter @fena/web exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+[Scenarios](apps/web/e2e/orders.spec.ts): buying with a coupon after a failed payment, refund with stock returned, expiry on an open page (30-second window), refused orders, and a purchase on a phone-sized screen.
 
 ## Production readiness
 

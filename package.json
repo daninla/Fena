@@ -11,7 +11,8 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm run prepare:generated && pnpm -r typecheck",
     "lint": "pnpm run prepare:generated && eslint .",
-    "test": "pnpm run prepare:generated && pnpm --filter \"@fena/*\" test"
+    "test": "pnpm run prepare:generated && pnpm --filter \"@fena/*\" test",
+    "test:e2e": "pnpm --filter @fena/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
