@@ -5,7 +5,6 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 const api = 'apps/api/src';
-const web = 'apps/web/src';
 
 /** Allows elements of one type to import only the listed types. */
 const allow = (from, to) => ({
@@ -24,15 +23,14 @@ export default defineConfig(
     },
   },
 
-  // Layer direction: Clean Architecture on the API, Feature-Sliced Design on the web.
+  // Layer direction of Clean Architecture on the API.
   {
-    files: [`${api}/**/*.ts`, `${web}/**/*.{ts,tsx}`],
+    files: [`${api}/**/*.ts`],
     plugins: { boundaries },
     settings: {
       'import/resolver': {
         typescript: {
-          project: ['apps/api/tsconfig.json', 'apps/web/tsconfig.json'],
-          noWarnOnMultipleProjects: true,
+          project: 'apps/api/tsconfig.json',
         },
       },
       'boundaries/elements': [
@@ -41,12 +39,6 @@ export default defineConfig(
         { type: 'infrastructure', pattern: `${api}/modules/*/infrastructure` },
         { type: 'presentation', pattern: `${api}/modules/*/presentation` },
         { type: 'api-shared', pattern: `${api}/shared/infrastructure` },
-        { type: 'app', pattern: `${web}/app` },
-        { type: 'pages', pattern: `${web}/pages/*` },
-        { type: 'widgets', pattern: `${web}/widgets/*` },
-        { type: 'features', pattern: `${web}/features/*` },
-        { type: 'entities', pattern: `${web}/entities/*` },
-        { type: 'shared', pattern: `${web}/shared` },
       ],
     },
     rules: {
@@ -60,12 +52,6 @@ export default defineConfig(
             allow('infrastructure', ['infrastructure', 'application', 'domain', 'api-shared']),
             allow('presentation', ['presentation', 'application', 'domain', 'api-shared']),
             allow('api-shared', ['api-shared']),
-            allow('app', ['pages', 'widgets', 'features', 'entities', 'shared']),
-            allow('pages', ['widgets', 'features', 'entities', 'shared']),
-            allow('widgets', ['features', 'entities', 'shared']),
-            allow('features', ['entities', 'shared']),
-            allow('entities', ['shared']),
-            allow('shared', ['shared']),
           ],
         },
       ],
@@ -109,14 +95,4 @@ export default defineConfig(
     },
   },
 
-  // FSD public API: another slice is imported through its index only.
-  {
-    files: [`${web}/**/*.{ts,tsx}`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        { patterns: ['@/pages/*/*', '@/widgets/*/*', '@/features/*/*', '@/entities/*/*'] },
-      ],
-    },
-  },
 );

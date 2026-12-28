@@ -8,7 +8,7 @@
 | Backend | NestJS, TypeScript | Dependency injection and modules fit layered design |
 | Database | PostgreSQL, Prisma | Transactions and row locks for stock and payments; typed migrations |
 | Messaging | RabbitMQ | Retries, dead-lettering and delayed expiry |
-| Frontend | React, Vite, React Router, TanStack Query, Zustand, React Hook Form, Zod, Tailwind | Server state and cart state kept apart |
+| Frontend | React, Vite, React Router, TanStack Query, Tailwind | Server state in TanStack Query, the cart in a React context. Two short forms need no form or state library |
 | Tests | Vitest (API and web), Testing Library, Testcontainers, Playwright | One runner; NestJS 12 is ESM and uses Vitest itself. Real database and broker where concurrency matters |
 | Versions | Node 24, NestJS 12, Prisma 7, TypeScript 6 | TypeScript 7 is not supported by typescript-eslint (`<6.1.0`). The Prisma CLI is at 8 while `@prisma/client` and the pg adapter are still at 7, so all three are pinned to one version |
 | Local run | Docker Compose | One command for the reviewer |
@@ -36,13 +36,11 @@ apps/
     test/                    integration, e2e
   web/
     src/
-      app/                   providers, router, styles
-      pages/                 catalog, checkout, orders, order-details
-      widgets/               header, cart-summary, order-list, order-summary
-      features/              add-to-cart, apply-coupon, create-order,
-                             simulate-payment, request-refund, find-orders
-      entities/              product, cart, order
-      shared/                api, ui, lib, config
+      main.tsx, App.tsx      entry point, providers and routes
+      pages/                 catalog, checkout, orders, order details
+      components/            UI used by more than one page
+      api/                   HTTP calls, typed by the shared contracts
+      lib/                   cart state, money formatting
     e2e/                     Playwright
 packages/contracts/          API DTOs and Zod schemas
 ```
@@ -221,6 +219,7 @@ One transaction: lock the order row, read the database time, apply the rule of t
 Every failed request is answered with `{ code, message }`; unexpected errors reveal no details.
 
 ## Key decisions
+- **Plain frontend folders** instead of Feature-Sliced Design: with four pages, layers and public indexes would add more structure than code.
 - **Strategy pattern** for discounts (none, whole order, category) and VAT by country, inside the domain.
 - **Conditional updates** for pay, expire and refund: concurrent callers cannot both win.
 - **Unit of work port**, so use cases get atomic changes without depending on Prisma.

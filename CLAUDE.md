@@ -32,7 +32,7 @@ At the end of every stage, and whenever a large change lands:
 
 ## Code rules
 - Backend: Clean Architecture + DDD. Dependencies point inwards: `presentation`/`infrastructure` → `application` → `domain`. `domain` imports no NestJS, Prisma or `packages/contracts`.
-- Frontend: Feature-Sliced Design. Layers import only from layers below; slices expose a public `index.ts`.
+- Frontend: plain folders (`pages`, `components`, `api`, `lib`), no architectural framework. A folder is created when it gets its first file.
 - Money is an integer number of minor units. Never use floats for money.
 - State changes of an order are conditional updates, with side effects in the same transaction.
 - Prefer a simple, justified solution over a clever one.

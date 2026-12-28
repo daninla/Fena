@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { CatalogPage } from '@/pages/catalog';
+import { CatalogPage } from '@/pages/CatalogPage';
 
 const queryClient = new QueryClient();
 
