@@ -1,45 +1,28 @@
-import 'reflect-metadata';
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startDatabase } from '../support/database.js';
+import { startApp } from '../support/app.js';
 
-let db: Awaited<ReturnType<typeof startDatabase>>;
-let app: INestApplication;
-let healthUrl: string;
+let app: Awaited<ReturnType<typeof startApp>>;
 
 beforeAll(async () => {
-  db = await startDatabase();
-  process.env.DATABASE_URL = db.url;
-  // Nothing listens here: the API has to work without the broker.
-  process.env.RABBITMQ_URL = 'amqp://localhost:1';
-
-  // Imported late because the configuration is read when the module is loaded.
-  const { AppModule } = await import('../../src/app.module.js');
-  const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = module.createNestApplication();
-  app.setGlobalPrefix('api');
-  await app.listen(0);
-  healthUrl = `${await app.getUrl()}/api/health`;
+  app = await startApp();
 });
 
 afterAll(async () => {
-  await app?.close();
-  await db?.stop();
+  await app?.stop();
 });
 
 describe('GET /api/health', () => {
   it('reports ok when the database is reachable', async () => {
-    const response = await fetch(healthUrl);
+    const response = await app.request('GET', '/health');
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ok' });
+    expect(response.body).toEqual({ status: 'ok' });
   });
 
   it('reports 503 when the database is gone', async () => {
-    await db.stop();
+    await app.db.stop();
 
-    const response = await fetch(healthUrl);
+    const response = await app.request('GET', '/health');
 
     expect(response.status).toBe(503);
   });

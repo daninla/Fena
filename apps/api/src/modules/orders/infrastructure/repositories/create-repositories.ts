@@ -1,0 +1,21 @@
+import type { Repositories } from '../../application/ports/unit-of-work.js';
+import type { DatabaseClient } from './database-client.js';
+import { PrismaCouponRepository } from './prisma-coupon-repository.js';
+import { PrismaCustomerRepository } from './prisma-customer-repository.js';
+import { PrismaOrderRepository } from './prisma-order-repository.js';
+import { PrismaOutbox } from './prisma-outbox.js';
+import { PrismaProductRepository } from './prisma-product-repository.js';
+
+export function createRepositories(db: DatabaseClient): Repositories {
+  return {
+    async now() {
+      const [row] = await db.$queryRaw<[{ now: Date }]>`SELECT now() AS now`;
+      return row.now;
+    },
+    customers: new PrismaCustomerRepository(db),
+    coupons: new PrismaCouponRepository(db),
+    products: new PrismaProductRepository(db),
+    orders: new PrismaOrderRepository(db),
+    outbox: new PrismaOutbox(db),
+  };
+}

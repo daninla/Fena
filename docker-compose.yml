@@ -5,6 +5,7 @@ x-app: &app
   environment: &app-env
     DATABASE_URL: postgresql://fena:fena@postgres:5432/fena
     RABBITMQ_URL: amqp://fena:fena@rabbitmq:5672
+    PAYMENT_WINDOW_SECONDS: ${PAYMENT_WINDOW_SECONDS:-600}
 
 services:
   postgres:

@@ -13,7 +13,7 @@ Customers and products already exist. Their management and authentication are ou
 | ORD-05 | **[A]** Stock is reserved when the order is created. Without `allowSellingWhenOutOfStock`, the quantity must not exceed stock. |
 | ORD-06 | **[A]** With `allowSellingWhenOutOfStock`, the order stores the quantity actually reserved (`min(quantity, stock)`) and later restores exactly that. |
 | ORD-07 | **[A]** Quantities are positive integers. Repeated lines of one product are merged. |
-| ORD-08 | **[A]** A repeated request with the same idempotency key returns the same order. |
+| ORD-08 | **[A]** Order creation takes an idempotency key. A repeated request with the same key, customer and content (products, quantities, coupon) returns the same order. The same key with a different customer or content is rejected. Reason: a retry or a double click must not create a second order, and a reused key must never expose another order or silently ignore a changed cart. |
 | ORD-09 | The order keeps a snapshot of product names, prices, discounts and the VAT rate. **[A]** The discount is stored as an amount with the coupon code, not the percentage: the amounts record what was charged, so later coupon changes cannot alter an order. |
 | ORD-10 | **[A]** At most 1,000 units of one product per order. It stops absurd orders and, at this catalogue's prices, keeps amounts well within the 32-bit database columns. |
 

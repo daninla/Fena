@@ -25,12 +25,11 @@ apps/
       shared/infrastructure/ Prisma client, config, logger (used by all modules)
       modules/
         orders/
-          domain/            Order aggregate, Money, pricing strategies, repository ports
-          application/       use cases, ports (unit of work, clock, mailer)
-          infrastructure/    Prisma repositories, RabbitMQ, outbox, fake mailer
+          domain/            order rules, Money, pricing strategies
+          application/       use cases, ports/ (unit of work, repository and outbox interfaces, mailer)
+          infrastructure/    repositories/ (Prisma, outbox), RabbitMQ, fake mailer
           presentation/      HTTP controllers, queue consumers
         catalog/             read only
-        customers/           read, counters
     test/                    integration, e2e
   web/
     src/
@@ -170,12 +169,20 @@ Constraints: unique `(customer_id, code)`, unique `refunds.order_id`, unique `(o
 1. Order creation writes an `ExpireOrder` message.
 2. The relay puts it in a delay queue with a fixed TTL; if the order is already overdue, straight into the processing queue.
 3. When the TTL ends, the message is dead-lettered to the processing queue.
-4. The consumer runs a conditional update: `pending` and `expires_at <= NOW()`. Stock, coupon and counter change in the same transaction.
+4. The consumer locks the order row, reads `clock_timestamp()` and runs a conditional update: `pending` and `expires_at` not later than that time. Stock, coupon and counter change in the same transaction.
 5. A message that arrives early goes to a short recheck queue.
 
 The TTL is fixed per queue because RabbitMQ dead-letters only from the head of a queue.
 
 **Email.** Payment writes a message to the outbox. The consumer sends through a fake mailer with configurable failures. A failure moves the message through delayed retry queues and finally to a dead-letter queue.
+
+## Creating an order
+
+One transaction, in this order, so that concurrent requests cannot break a rule:
+1. Advisory lock on the idempotency key, then look the key up.
+2. Find the customer; lock the coupon row and check it is unused.
+3. Lock the products in ID order, apply the domain rules, take stock.
+4. Read the time from the database, save the order and the expiry message in the outbox.
 
 ## Key decisions
 - **Strategy pattern** for discounts (none, whole order, category) and VAT by country, inside the domain.
