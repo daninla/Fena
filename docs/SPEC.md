@@ -95,6 +95,7 @@ No other transitions are allowed.
 - **Completed count goes down on refund:** a refunded order is not a completed purchase.
 
 ## Known limitations
+- The web keeps the idempotency key for the browser tab (ORD-08). If the answer to an order is lost, retrying in the same tab returns that order. After a reload, the new quote may be refused because the first order already holds the coupon or the last stock; the order can then be found in the order list by email. If the tab was closed, a retry can create a second order, and the unpaid one expires.
 - The order list is not paginated.
 - Paying an order that is already paid is answered with a conflict, not with the earlier result.
 - Amounts are 32-bit integers in minor units. A much more expensive catalogue would need `BIGINT` columns.

@@ -7,7 +7,7 @@
 | 3 | Domain and pricing | Done |
 | 4 | API | Done |
 | 5 | Worker | Done |
-| 6 | Web | Not started |
+| 6 | Web | In progress: 6a (catalogue, cart, checkout) done, 6b (orders, payment, refund) next |
 | 7 | End-to-end | Not started |
 | 8 | Delivery | Not started |
 
@@ -21,3 +21,4 @@
 - 2026-12-28: 4b: order list and details, simulated payment, full refund, one error format. The confirmation message is written to the outbox; sending and expiry come with the worker.
 - 2026-12-28: 5a: outbox relay and order expiry through RabbitMQ delay queues. Changed from the plan: a message published late skips the delay queue, which would otherwise have added a whole payment window. Confirmation messages stay in the outbox until 5b.
 - 2026-12-28: 5b: confirmation email with retry queues, a dead-letter queue, protection against sending twice and a fake mail server with configurable failures.
+- 2026-12-28: 6a: catalogue with prices in both currencies, cart, checkout with coupon and server quote, a first order page. Checked in Chrome at phone and desktop widths.

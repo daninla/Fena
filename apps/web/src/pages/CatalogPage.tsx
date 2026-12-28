@@ -1,7 +1,59 @@
+import type { Currency, ProductDto } from '@fena/contracts';
+import { Button, ErrorMessage } from '@/components/ui';
+import { useCart } from '@/lib/cart';
+import { formatMoney } from '@/lib/money';
+import { useProducts } from '@/lib/products';
+
 export function CatalogPage() {
+  const products = useProducts();
+
   return (
-    <main className="mx-auto max-w-5xl p-4">
+    <>
       <h1 className="text-2xl font-semibold">Catalogue</h1>
-    </main>
+      <p className="text-slate-600">
+        Prices exclude VAT. Your currency and VAT rate are applied when you enter your email.
+      </p>
+      {products.isPending && <p>Loading products…</p>}
+      {products.isError && (
+        <ErrorMessage error={products.error} onRetry={() => void products.refetch()} />
+      )}
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {products.data?.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function ProductCard({ product }: { product: ProductDto }) {
+  const { add, items } = useCart();
+  const inCart = items.find((item) => item.productId === product.id)?.quantity;
+  const soldOut = product.inStock === 0;
+
+  const price = (minor: number | null, currency: Currency) =>
+    minor === null ? `not sold in ${currency}` : formatMoney(minor, currency);
+
+  return (
+    <li className="flex flex-col gap-1 rounded border p-3">
+      <h2 className="font-semibold">{product.name}</h2>
+      <p className="text-slate-600">{product.shortDescription}</p>
+      <p>
+        {price(product.priceGbpMinor, 'GBP')} · {price(product.priceEurMinor, 'EUR')}
+      </p>
+      <p className="text-sm">
+        {!soldOut && `In stock: ${product.inStock}`}
+        {soldOut &&
+          (product.allowSellingWhenOutOfStock ? 'Available on backorder' : 'Out of stock')}
+        {inCart && ` · In cart: ${inCart}`}
+      </p>
+      <Button
+        aria-label={`Add ${product.name} to cart`}
+        disabled={soldOut && !product.allowSellingWhenOutOfStock}
+        onClick={() => add(product.id)}
+      >
+        Add to cart
+      </Button>
+    </li>
   );
 }
