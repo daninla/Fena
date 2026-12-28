@@ -28,7 +28,7 @@ const setStock = (id: string, inStock: number) =>
 const orderCount = () => app.db.prisma.order.count();
 
 describe('GET /api/products', () => {
-  it('ORD-01, PRC-01: lists products with their available prices', async () => {
+  it('ORD-01, PRC-01: lists products with their prices', async () => {
     const response = await app.request('GET', '/products');
 
     expect(response.status).toBe(200);
@@ -36,12 +36,12 @@ describe('GET /api/products', () => {
     expect(response.body).toContainEqual({
       id: 'prd-lamp',
       name: 'Desk Lamp',
-      shortDescription: 'LED lamp, sold in the UK only',
+      shortDescription: 'Dimmable LED lamp',
       category: null,
       inStock: 25,
       allowSellingWhenOutOfStock: false,
       priceGbpMinor: 2999,
-      priceEurMinor: null,
+      priceEurMinor: 3499,
     });
   });
 });
@@ -108,7 +108,13 @@ describe('POST /api/orders', () => {
     expect(response.body).toMatchObject({ currency: 'EUR', vatRateBps: 2000, totalMinor: 17999 });
   });
 
-  it('ORD-03: rejects a product not sold in the customer currency', async () => {
+  it('ORD-03: rejects a product without a price in the customer currency', async () => {
+    // The price list is optional in the existing data, although the seed fills both.
+    await app.db.prisma.product.update({
+      where: { id: 'prd-lamp' },
+      data: { priceEurMinor: null },
+    });
+
     const response = await create({ email: 'brian@example.com', items: [item('prd-lamp')] });
 
     expect(response.status).toBe(422);

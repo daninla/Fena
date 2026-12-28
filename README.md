@@ -31,7 +31,7 @@ Use these emails at checkout and on **My orders**. There are no passwords: authe
 | `chloe@example.com` | GB | EUR | `WELCOME10` (10%) |
 | `declan@example.com` | IE | GBP | `HOME25` (25%, furniture) |
 
-A coupon works once. The brief gives only the data structures, so customers and [products](apps/api/prisma/seed-data.ts) are generated to cover the edge cases: a product sold in one currency only, out of stock with and without backorder, expired and category coupons.
+A coupon works once. The brief gives only the data structures, so customers and [products](apps/api/prisma/seed-data.ts) are generated to cover the edge cases: every product priced in both currencies, out of stock with and without backorder, expired and category coupons.
 
 ### Demonstrating the background work
 
@@ -131,7 +131,7 @@ The brief leaves these open. Full list with requirement IDs: [docs/SPEC.md](docs
 | How does a category coupon apply? | Only to lines of that category; rejected if none match | Silently discounting nothing would surprise the customer |
 | Discount before or after VAT? | Before, per line, rounded half-up | VAT is charged on the price actually paid |
 | Which currency and VAT rate? | Currency from the customer, VAT from the delivery country (GB 20%, IE 23%) | They are separate fields in the customer data |
-| Product without a price in the currency? | Cannot be ordered | Converting currencies would invent a price |
+| Product without a price in the currency? | Cannot be ordered. The seeded products all have both prices, but the price list is optional | Converting currencies would invent a price |
 | What happens after a failed payment? | The attempt is stored, the status stays `pending`, retry until the deadline | A declined card should not force a new order |
 | Paying an order that is already paid? | Refused with a conflict | An order is paid once |
 | What are catalogue prices before the email is known? | Both currencies, without VAT | Currency and VAT depend on the customer |

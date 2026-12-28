@@ -22,9 +22,12 @@ describe('seed data', () => {
     expect(found).toBeGreaterThan(0);
   });
 
-  it('covers products without a price in one of the currencies', async () => {
-    expect(await db.prisma.product.count({ where: { priceGbpMinor: null } })).toBeGreaterThan(0);
-    expect(await db.prisma.product.count({ where: { priceEurMinor: null } })).toBeGreaterThan(0);
+  it('prices every product in both currencies, so any customer can buy it', async () => {
+    const incomplete = await db.prisma.product.findMany({
+      where: { OR: [{ priceGbpMinor: null }, { priceEurMinor: null }] },
+    });
+
+    expect(incomplete).toEqual([]);
   });
 
   it('covers out of stock products with and without backorder', async () => {

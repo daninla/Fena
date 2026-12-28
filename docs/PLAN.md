@@ -22,7 +22,7 @@ Every stage ends with a review against this file and [SPEC.md](SPEC.md), then ap
 - Email sender failing temporarily and permanently.
 
 ## Seed data
-Generated, since the brief gives only the structures. It covers: a GB customer paying in EUR, a product without a price in one currency, out of stock with and without backorder, expired and category coupons. Running the seed again does not reset stock.
+Generated, since the brief gives only the structures. It covers: a GB customer paying in EUR, both prices for every product, out of stock with and without backorder, expired and category coupons. Running the seed again does not reset stock.
 
 ## Technical notes
 - Stage 4, idempotency (ORD-08): a key reused by another customer must not return their order; the same key with different content is rejected.

@@ -60,17 +60,17 @@ test('PAY-03: an unpaid order expires while the customer only watches', async ({
   await expect(total(page)).toBeVisible();
 });
 
-test('ORD-02, ORD-03: explains why an order cannot be made', async ({ page }) => {
+test('ORD-02, CPN-01: explains why an order cannot be made', async ({ page }) => {
   await page.goto('/');
-  await addToCart(page, 'Kettle');
   await addToCart(page, 'Office Chair');
 
   await reviewOrder(page, 'nobody@example.com');
   await expect(page.getByRole('alert')).toContainText('No customer with this email');
 
-  await reviewOrder(page, 'alice@example.com');
-  await expect(page.getByRole('alert')).toContainText('Kettle is not sold in GBP');
-  await page.getByRole('button', { name: 'Remove Kettle' }).click();
+  await reviewOrder(page, 'alice@example.com', 'OLD50');
+  await expect(page.getByRole('alert')).toContainText('Coupon has expired');
+
+  await page.getByLabel(/Coupon/).fill('');
   await page.getByRole('button', { name: 'Review order' }).click();
   await expect(total(page)).toBeVisible();
 });
