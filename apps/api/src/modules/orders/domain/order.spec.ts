@@ -13,8 +13,24 @@ const states = {
   refunded: { orderStatus: 'refunded', paymentStatus: 'refunded' },
 } as const;
 
-const order = (name: keyof typeof states) =>
-  Order.restore({ ...states[name], expiresAt: deadline });
+const data: Omit<OrderState, 'orderStatus' | 'paymentStatus'> = {
+  id: 'o1',
+  customerId: 'c1',
+  currency: 'GBP',
+  deliveryCountry: 'GB',
+  couponId: null,
+  couponCode: null,
+  vatRateBps: 2000,
+  subtotalMinor: 100,
+  discountMinor: 0,
+  vatMinor: 20,
+  totalMinor: 120,
+  lines: [],
+  createdAt: new Date(deadline.getTime() - 600_000),
+  expiresAt: deadline,
+};
+
+const order = (name: keyof typeof states) => Order.restore({ ...data, ...states[name] });
 
 const statuses = ({ orderStatus, paymentStatus }: OrderState) => ({ orderStatus, paymentStatus });
 

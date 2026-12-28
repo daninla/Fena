@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { errorCode } from './error-code.fixture.js';
-import { placeOrder, type PlaceOrderInput } from './place-order.js';
+import { Order, type PlaceOrderInput } from './order.js';
 
 const product = {
   id: 'chair',
@@ -24,11 +24,15 @@ const input = (overrides: Partial<PlaceOrderInput> = {}): PlaceOrderInput => ({
 
 const backorder = { ...product, allowSellingWhenOutOfStock: true };
 
-describe('placeOrder', () => {
+const placeOrder = (value: PlaceOrderInput) => Order.place(value).state;
+
+describe('Order.place', () => {
   it('ORD-03, ORD-04: takes the currency from the customer and VAT from the country', () => {
     const order = placeOrder(input());
 
     expect(order).toMatchObject({
+      orderStatus: 'awaiting_payment',
+      paymentStatus: 'pending',
       currency: 'EUR',
       deliveryCountry: 'GB',
       vatRateBps: 2000,
@@ -51,7 +55,7 @@ describe('placeOrder', () => {
     const order = placeOrder(input({ coupon }));
 
     expect(order).toMatchObject({ couponId: 'k1', couponCode: 'SAVE10', discountMinor: 240 });
-    expect(order?.lines).toEqual([
+    expect(order.lines).toEqual([
       {
         productId: 'chair',
         productName: 'Chair',
@@ -68,7 +72,7 @@ describe('placeOrder', () => {
   it('PAY-03: the deadline is the payment window after creation', () => {
     const order = placeOrder(input());
 
-    expect(order?.expiresAt?.toISOString()).toBe('2026-01-01T12:10:00.000Z');
+    expect(order.expiresAt?.toISOString()).toBe('2026-01-01T12:10:00.000Z');
   });
 
   it('ORD-05: rejects more than the stock without backorder', () => {
@@ -85,7 +89,7 @@ describe('placeOrder', () => {
 
     const order = placeOrder(input({ lines, products: [backorder] }));
 
-    expect(order?.lines?.[0]?.reservedQuantity).toBe(reserved);
+    expect(order.lines[0]?.reservedQuantity).toBe(reserved);
   });
 
   it('ORD-01: rejects an unknown product', () => {

@@ -25,7 +25,7 @@ apps/
       shared/infrastructure/ Prisma client, config, logger (used by all modules)
       modules/
         orders/
-          domain/            order rules, Money, pricing strategies
+          domain/            Order aggregate, Money, pricing strategies
           application/       use cases, ports/ (unit of work, repository and outbox interfaces, mailer)
           infrastructure/    repositories/ (Prisma, outbox), RabbitMQ, fake mailer
           presentation/      HTTP controllers, queue consumers

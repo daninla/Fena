@@ -1,10 +1,8 @@
 import type { OrderDto, QuoteDto } from '@fena/contracts';
-import type { StoredOrder } from '../application/ports/order-repository.js';
-import { Order } from '../domain/order.js';
-import type { NewOrder } from '../domain/place-order.js';
+import type { Order } from '../domain/order.js';
 
 // Fields are listed one by one, so internal data never leaks into responses.
-export function toQuoteDto(order: NewOrder): QuoteDto {
+export function toQuoteDto({ state: order }: Order): QuoteDto {
   return {
     currency: order.currency,
     deliveryCountry: order.deliveryCountry,
@@ -18,14 +16,15 @@ export function toQuoteDto(order: NewOrder): QuoteDto {
   };
 }
 
-export function toOrderDto(order: StoredOrder, now: Date): OrderDto {
+export function toOrderDto(order: Order, now: Date): OrderDto {
+  const { id, orderStatus, paymentStatus, createdAt, expiresAt } = order.state;
   return {
     ...toQuoteDto(order),
-    id: order.id,
-    orderStatus: order.orderStatus,
-    paymentStatus: order.paymentStatus,
-    createdAt: order.createdAt.toISOString(),
-    expiresAt: order.expiresAt.toISOString(),
-    availableActions: Order.restore(order).availableActions(now),
+    id,
+    orderStatus,
+    paymentStatus,
+    createdAt: createdAt.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+    availableActions: order.availableActions(now),
   };
 }

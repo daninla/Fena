@@ -1,19 +1,21 @@
+import { Injectable } from '@nestjs/common';
 import { DomainError } from '../domain/domain-error.js';
 import { normaliseLines, type RequestedLine } from '../domain/order-lines.js';
-import type { OrderRequest } from './order-request.js';
-import type { StoredOrder } from './ports/order-repository.js';
-import type { Repositories, UnitOfWork } from './ports/unit-of-work.js';
-import { findCustomer, priceRequest } from './price-request.js';
+import type { Order } from '../domain/order.js';
+import { OrderingSettings } from './ordering-settings.js';
+import { UnitOfWork, type Repositories } from './ports/unit-of-work.js';
+import { findCustomer, priceRequest, type OrderRequest } from './price-request.js';
 
 export type CreateOrderCommand = OrderRequest & { idempotencyKey: string };
 
+@Injectable()
 export class CreateOrder {
   constructor(
     private readonly unitOfWork: UnitOfWork,
-    private readonly paymentWindowSeconds: number,
+    private readonly settings: OrderingSettings,
   ) {}
 
-  execute(command: CreateOrderCommand): Promise<StoredOrder> {
+  execute(command: CreateOrderCommand): Promise<Order> {
     const { email, couponCode, idempotencyKey } = command;
     const lines = normaliseLines(command.items);
 
@@ -30,15 +32,15 @@ export class CreateOrder {
       const order = await priceRequest(
         repositories,
         { customer, lines, couponCode },
-        this.paymentWindowSeconds,
+        this.settings.paymentWindowSeconds,
         { lock: true },
       );
 
-      await repositories.products.takeFromStock(order.lines);
+      await repositories.products.takeFromStock(order.state.lines);
       const stored = await repositories.orders.create(order, idempotencyKey);
       await repositories.outbox.add('order.expire', {
-        orderId: stored.id,
-        expiresAt: stored.expiresAt.toISOString(),
+        orderId: stored.state.id,
+        expiresAt: stored.state.expiresAt.toISOString(),
       });
       return stored;
     });
@@ -46,7 +48,7 @@ export class CreateOrder {
 
   private async assertSameRequest(
     repositories: Repositories,
-    existing: StoredOrder,
+    { state: existing }: Order,
     request: { email: string; lines: RequestedLine[]; couponCode?: string },
   ): Promise<void> {
     const customer = await repositories.customers.findByEmail(request.email.trim().toLowerCase());

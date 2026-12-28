@@ -17,3 +17,4 @@
 - 2026-12-28: domain layer: Money, order lines, VAT and discount strategies, coupon rules, price calculation, order lifecycle. VAT rates verified. No persistence yet.
 - 2026-12-28: 4a: catalogue, quote and order creation with stock reservation, single-use coupon and idempotency; expiry message written to the outbox. Fixed: the web proxy lost the API after its container was recreated.
 - 2026-12-28: repositories split into one interface and one Prisma class each; the empty `customers` module removed (customer data shares the order transaction).
+- 2026-12-28: simplification: one `Order` aggregate (creation, amounts, lifecycle) instead of several order types; small files merged.

@@ -1,8 +1,13 @@
 import { DomainError } from '../domain/domain-error.js';
 import type { RequestedLine } from '../domain/order-lines.js';
-import { placeOrder, type NewOrder, type OrderCustomer } from '../domain/place-order.js';
-import type { LockOption } from './ports/lock-option.js';
+import { Order, type OrderCustomer } from '../domain/order.js';
 import type { Repositories } from './ports/unit-of-work.js';
+
+export interface OrderRequest {
+  email: string;
+  items: RequestedLine[];
+  couponCode?: string;
+}
 
 export async function findCustomer(
   repositories: Repositories,
@@ -20,8 +25,8 @@ export async function priceRequest(
   repositories: Repositories,
   request: { customer: OrderCustomer; lines: RequestedLine[]; couponCode?: string },
   paymentWindowSeconds: number,
-  { lock }: LockOption,
-): Promise<NewOrder> {
+  { lock }: { lock: boolean },
+): Promise<Order> {
   const { customer, lines, couponCode } = request;
 
   // Lock order is the same everywhere: coupon, then products by ID.
@@ -41,7 +46,7 @@ export async function priceRequest(
     { lock },
   );
 
-  return placeOrder({
+  return Order.place({
     customer,
     lines,
     products,

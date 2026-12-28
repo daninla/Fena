@@ -1,8 +1,7 @@
-import type { NewOrderLine, OrderProduct } from '../../domain/place-order.js';
-import type { LockOption } from './lock-option.js';
+import type { OrderLine, OrderProduct } from '../../domain/order.js';
 
 export interface ProductRepository {
-  /** Locks are taken in ascending ID order. */
-  findByIds(ids: string[], options: LockOption): Promise<OrderProduct[]>;
-  takeFromStock(lines: Pick<NewOrderLine, 'productId' | 'reservedQuantity'>[]): Promise<void>;
+  /** `lock` holds the rows, in ascending ID order, until the unit of work ends. */
+  findByIds(ids: string[], options: { lock: boolean }): Promise<OrderProduct[]>;
+  takeFromStock(lines: Pick<OrderLine, 'productId' | 'reservedQuantity'>[]): Promise<void>;
 }

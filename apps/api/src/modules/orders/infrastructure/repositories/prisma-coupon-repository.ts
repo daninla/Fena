@@ -1,11 +1,10 @@
+import type { Prisma } from '../../../../shared/infrastructure/prisma/generated/client.js';
 import type { CouponRepository } from '../../application/ports/coupon-repository.js';
-import type { LockOption } from '../../application/ports/lock-option.js';
-import type { DatabaseClient } from './database-client.js';
 
 export class PrismaCouponRepository implements CouponRepository {
-  constructor(private readonly db: DatabaseClient) {}
+  constructor(private readonly db: Prisma.TransactionClient) {}
 
-  async find(customerId: string, code: string, { lock }: LockOption) {
+  async find(customerId: string, code: string, { lock }: { lock: boolean }) {
     if (lock) {
       await this.db.$queryRaw`
         SELECT id FROM discount_coupons

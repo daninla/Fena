@@ -1,12 +1,10 @@
-import type { LockOption } from '../../application/ports/lock-option.js';
 import type { ProductRepository } from '../../application/ports/product-repository.js';
 import { Prisma } from '../../../../shared/infrastructure/prisma/generated/client.js';
-import type { DatabaseClient } from './database-client.js';
 
 export class PrismaProductRepository implements ProductRepository {
-  constructor(private readonly db: DatabaseClient) {}
+  constructor(private readonly db: Prisma.TransactionClient) {}
 
-  async findByIds(ids: string[], { lock }: LockOption) {
+  async findByIds(ids: string[], { lock }: { lock: boolean }) {
     if (lock) {
       // One statement, ascending IDs: concurrent orders cannot deadlock.
       await this.db.$queryRaw`

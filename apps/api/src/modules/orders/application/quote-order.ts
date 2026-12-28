@@ -1,16 +1,18 @@
+import { Injectable } from '@nestjs/common';
 import { normaliseLines } from '../domain/order-lines.js';
-import type { NewOrder } from '../domain/place-order.js';
-import type { OrderRequest } from './order-request.js';
-import type { UnitOfWork } from './ports/unit-of-work.js';
-import { findCustomer, priceRequest } from './price-request.js';
+import type { Order } from '../domain/order.js';
+import { OrderingSettings } from './ordering-settings.js';
+import { UnitOfWork } from './ports/unit-of-work.js';
+import { findCustomer, priceRequest, type OrderRequest } from './price-request.js';
 
+@Injectable()
 export class QuoteOrder {
   constructor(
     private readonly unitOfWork: UnitOfWork,
-    private readonly paymentWindowSeconds: number,
+    private readonly settings: OrderingSettings,
   ) {}
 
-  execute({ email, items, couponCode }: OrderRequest): Promise<NewOrder> {
+  execute({ email, items, couponCode }: OrderRequest): Promise<Order> {
     const lines = normaliseLines(items);
 
     return this.unitOfWork.run(async (repositories) => {
@@ -18,7 +20,7 @@ export class QuoteOrder {
       return priceRequest(
         repositories,
         { customer, lines, couponCode },
-        this.paymentWindowSeconds,
+        this.settings.paymentWindowSeconds,
         { lock: false },
       );
     });
