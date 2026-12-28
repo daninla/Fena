@@ -46,13 +46,21 @@ export function OrderActions({ order }: { order: OrderDto }) {
             <Button disabled={acting.isPending} onClick={() => acting.mutate('succeeded')}>
               Simulate successful payment
             </Button>
-            <Button disabled={acting.isPending} onClick={() => acting.mutate('failed')}>
+            <Button
+              variant="secondary"
+              disabled={acting.isPending}
+              onClick={() => acting.mutate('failed')}
+            >
               Simulate failed payment
             </Button>
           </>
         )}
         {can('refund') && (
-          <Button disabled={acting.isPending} onClick={() => acting.mutate('refund')}>
+          <Button
+            variant="secondary"
+            disabled={acting.isPending}
+            onClick={() => acting.mutate('refund')}
+          >
             Request refund
           </Button>
         )}

@@ -9,15 +9,15 @@ export function CatalogPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Catalogue</h1>
-      <p className="text-slate-600">
+      <h1 className="title">Catalogue</h1>
+      <p className="mt-1 text-slate-600">
         Prices exclude VAT. Your currency and VAT rate are applied when you enter your email.
       </p>
       {products.isPending && <p>Loading products…</p>}
       {products.isError && (
         <ErrorMessage error={products.error} onRetry={() => void products.refetch()} />
       )}
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.data?.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -35,13 +35,13 @@ function ProductCard({ product }: { product: ProductDto }) {
     minor === null ? `not sold in ${currency}` : formatMoney(minor, currency);
 
   return (
-    <li className="flex flex-col gap-1 rounded border p-3">
+    <li className="card flex flex-col gap-2 transition-shadow hover:shadow-md">
       <h2 className="font-semibold">{product.name}</h2>
-      <p className="text-slate-600">{product.shortDescription}</p>
-      <p>
+      <p className="grow text-sm text-slate-500">{product.shortDescription}</p>
+      <p className="text-lg font-bold">
         {price(product.priceGbpMinor, 'GBP')} · {price(product.priceEurMinor, 'EUR')}
       </p>
-      <p className="text-sm">
+      <p className={`text-sm ${soldOut ? 'text-amber-700' : 'text-green-700'}`}>
         {!soldOut && `In stock: ${product.inStock}`}
         {soldOut &&
           (product.allowSellingWhenOutOfStock ? 'Available on backorder' : 'Out of stock')}

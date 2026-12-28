@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getOrders } from '@/api/client';
+import { StatusBadges } from '@/components/StatusBadges';
 import { Button, ErrorMessage } from '@/components/ui';
 import { formatMoney } from '@/lib/money';
-import { statusLabel } from '@/lib/status';
+
 
 export function OrdersPage() {
   // The searched email lives in the address, so "back" returns to the list.
@@ -23,19 +24,19 @@ export function OrdersPage() {
   }
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">My orders</h1>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="title">My orders</h1>
       {/* The key refills the field when the address changes, for example on "back". */}
       <SearchForm key={searched} initialEmail={searched} onSearch={search} />
       {orders.isFetching && <p>Loading orders…</p>}
       {orders.isError && <ErrorMessage error={orders.error} />}
       {orders.data?.length === 0 && <p>No orders yet.</p>}
-      <ul>
+      <ul className="flex flex-col gap-3">
         {orders.data?.map((order) => (
           <OrderRow key={order.id} order={order} />
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
@@ -54,13 +55,13 @@ function SearchForm({
   }
 
   return (
-    <form onSubmit={submit} className="my-3 flex flex-col gap-3">
-      <label className="flex flex-col">
+    <form onSubmit={submit} className="card my-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <label className="field flex-1">
         Email
         <input
           type="email"
           required
-          className="rounded border p-2"
+          className="input"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
@@ -72,17 +73,19 @@ function SearchForm({
 
 function OrderRow({ order }: { order: OrderDto }) {
   return (
-    <li className="border-b py-2">
-      <Link to={`/orders/${order.id}`} className="underline">
-        Order {order.id.slice(0, 8)}
-      </Link>
-      <p className="flex justify-between">
-        <span>{new Date(order.createdAt).toLocaleString('en-GB')}</span>
-        <span>{formatMoney(order.totalMinor, order.currency)}</span>
+    <li className="card">
+      <div className="flex items-baseline justify-between gap-3">
+        <Link to={`/orders/${order.id}`} className="font-semibold text-indigo-600 hover:underline">
+          Order {order.id.slice(0, 8)}
+        </Link>
+        <span className="font-bold tabular-nums">
+          {formatMoney(order.totalMinor, order.currency)}
+        </span>
+      </div>
+      <p className="text-sm text-slate-500">
+        {new Date(order.createdAt).toLocaleString('en-GB')}
       </p>
-      <p className="text-sm">
-        {statusLabel(order.orderStatus)} · {order.paymentStatus}
-      </p>
+      <StatusBadges order={order} />
     </li>
   );
 }

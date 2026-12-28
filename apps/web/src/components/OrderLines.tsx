@@ -8,7 +8,7 @@ export function OrderLines({ order }: { order: OrderDto }) {
   return (
     <table className="my-3 w-full text-right text-xs sm:text-sm [&_td+td]:pl-2 [&_th+th]:pl-2">
       <thead>
-        <tr className="border-b">
+        <tr className="border-b border-slate-200 text-slate-500">
           <th className="py-1 text-left">Product</th>
           <th>Discount</th>
           <th>VAT</th>
@@ -17,10 +17,10 @@ export function OrderLines({ order }: { order: OrderDto }) {
       </thead>
       <tbody>
         {order.items.map((item) => (
-          <tr key={item.productId} className="border-b">
-            <td className="py-2 text-left">
+          <tr key={item.productId} className="border-b border-slate-100 tabular-nums">
+            <td className="py-3 text-left font-medium">
               {item.productName}
-              <span className="block text-slate-600">
+              <span className="block font-normal text-slate-500">
                 {item.quantity} × {money(item.unitPriceMinor)}
               </span>
             </td>

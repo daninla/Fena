@@ -12,9 +12,9 @@ export function Amounts({ amounts }: { amounts: QuoteDto }) {
   ];
 
   return (
-    <dl className="my-3">
+    <dl className="my-4 text-sm">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex justify-between border-b py-1 last:font-semibold">
+        <div key={label} className="flex justify-between py-1 text-slate-600 last:mt-2 last:border-t last:border-slate-200 last:pt-3 last:text-lg last:font-bold last:text-slate-900">
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>

@@ -1,7 +1,7 @@
 import type { OrderRequestDto, ProductDto, QuoteDto } from '@fena/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { createOrder, quoteOrder } from '@/api/client';
 import { Amounts } from '@/components/Amounts';
 import { Button, ErrorMessage } from '@/components/ui';
@@ -68,18 +68,25 @@ export function CheckoutPage() {
   }
 
   if (items.length === 0) {
-    return <p>Your cart is empty.</p>;
+    return (
+      <div className="card mx-auto max-w-md text-center">
+        <p>Your cart is empty.</p>
+        <Link to="/" className="btn btn-primary mt-3 inline-block">
+          Browse products
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Checkout</h1>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="title mb-4">Checkout</h1>
       {products.isPending && <p>Loading your cart…</p>}
       {products.isError && (
         <ErrorMessage error={products.error} onRetry={() => void products.refetch()} />
       )}
       {products.data && (
-        <ul>
+        <ul className="card py-1">
           {items.map((item) => (
             <CartLine
               key={item.productId}
@@ -99,21 +106,21 @@ export function CheckoutPage() {
         </ul>
       )}
 
-      <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
-        <label className="flex flex-col">
+      <form onSubmit={submit} className="card mt-4 flex flex-col gap-3">
+        <label className="field">
           Email
           <input
             type="email"
             required
-            className="rounded border p-2"
+            className="input"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </label>
-        <label className="flex flex-col">
+        <label className="field">
           Coupon (optional)
           <input
-            className="rounded border p-2"
+            className="input"
             value={coupon}
             onChange={(event) => setCoupon(event.target.value)}
           />
@@ -125,7 +132,7 @@ export function CheckoutPage() {
       {quoteError && <ErrorMessage error={quoteError} />}
 
       {reviewed && (
-        <section aria-label="Order total">
+        <section aria-label="Order total" className="card mt-4 flex flex-col">
           <Amounts amounts={reviewed.quote} />
           {orderError && <ErrorMessage error={orderError} />}
           <Button
@@ -138,7 +145,7 @@ export function CheckoutPage() {
           </Button>
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -169,13 +176,13 @@ function CartLine({
   const invalid = draft !== undefined && parseQuantity(draft.text) === null;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b py-2">
-      <span className="flex-1">{name}</span>
+    <li className="flex flex-wrap items-center gap-3 border-b border-slate-100 py-3 last:border-0">
+      <span className="flex-1 font-medium">{name}</span>
       <input
         aria-label={`Quantity of ${name}`}
         aria-invalid={invalid}
         inputMode="numeric"
-        className="w-20 rounded border p-2 aria-invalid:border-red-500"
+        className="input w-20 text-center"
         value={draft?.text ?? item.quantity}
         onChange={(event) => {
           const text = event.target.value;
@@ -191,7 +198,7 @@ function CartLine({
       <button
         type="button"
         aria-label={`Remove ${name}`}
-        className="underline"
+        className="text-sm text-slate-500 hover:text-red-600"
         onClick={() => remove(item.productId)}
       >
         Remove
