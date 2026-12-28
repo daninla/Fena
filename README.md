@@ -42,6 +42,9 @@ PAYMENT_WINDOW_SECONDS=60 docker compose up -d
 # Every email fails: three retries, then the dead-letter queue orders.email.dlq
 FAKE_MAIL_FAILURE_RATE=1 EMAIL_RETRY_DELAYS_SECONDS=2,3,4 docker compose up -d
 
+# Several workers share the work; an order still expires only once
+docker compose up -d --scale worker=3
+
 # Sent emails and failed attempts
 docker compose logs -f worker
 
@@ -57,16 +60,16 @@ docker compose up -d
 
 ```mermaid
 flowchart LR
-  user([Customer]) --> cdn[CDN: React app]
-  user --> lb[Load balancer, TLS, rate limits]
-  lb --> api[API instances]
-  auth[Authentication service] -.-> api
-  api --> db[(PostgreSQL primary and standby)]
-  worker[Worker instances] --> db
-  worker <--> mq[[RabbitMQ cluster, quorum queues]]
-  worker --> mail[Email provider]
-  api -.-> obs[Logs, metrics, alerts]
-  worker -.-> obs
+  user([Customer]) -->|HTTPS| cdn[CDN: React app]
+  user -->|HTTPS| lb[Load balancer, TLS, rate limits]
+  lb -->|HTTP| api[API instances]
+  auth[Authentication service] -.->|identity| api
+  api -->|orders, stock, outbox| db[(PostgreSQL primary and standby)]
+  worker[Worker instances] -->|outbox, expiry, email status| db
+  worker <-->|AMQP messages| mq[[RabbitMQ cluster, quorum queues]]
+  worker -->|confirmation email| mail[Email provider]
+  api -.->|telemetry| obs[Logs, metrics, alerts]
+  worker -.->|telemetry| obs
 ```
 
 | Component | Responsibility |

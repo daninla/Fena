@@ -10,3 +10,8 @@ allowBuilds:
   cpu-features: false
   ssh2: false
   protobufjs: false
+
+# Patched versions of packages that the Prisma CLI still pins to vulnerable ones.
+overrides:
+  effect: ^3.22.1
+  mysql2: ^3.25.0

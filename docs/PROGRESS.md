@@ -9,7 +9,7 @@
 | 5 | Worker | Done |
 | 6 | Web | Done |
 | 7 | End-to-end | Done |
-| 8 | Delivery | In progress: README written; final pass next |
+| 8 | Delivery | Done, apart from publishing the repository |
 
 ## Log
 - 2026-12-28: repository, folder structure and documentation created. No application code yet.
@@ -25,3 +25,4 @@
 - 2026-12-28: 6b: order list by email, order details, simulated payment, refund, countdown and polling while unpaid. Full flow checked in Chrome at phone and desktop widths.
 - 2026-12-28: project README written ahead of stage 7.
 - 2026-12-28: end-to-end browser tests: buy, refund, expiry, refused orders, phone screen. Published ports became configurable so the tests run beside a local stack.
+- 2026-12-28: final check against the brief: clean clone, restarts of the database, broker and whole stack, three workers. Patched two vulnerable transitive dependencies of the Prisma CLI.

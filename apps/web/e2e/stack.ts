@@ -30,6 +30,13 @@ export default function startStack() {
   const remove = () => compose('down', '--volumes');
 
   remove();
-  compose('up', '--detach', '--build', '--wait');
+  try {
+    compose('up', '--detach', '--build', '--wait');
+  } catch (error) {
+    // Show why it did not start, then leave nothing running.
+    compose('logs', '--tail', '50');
+    remove();
+    throw error;
+  }
   return remove;
 }
